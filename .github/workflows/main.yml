@@ -1,10 +1,12 @@
 name: Build Android APK
 
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -15,14 +17,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Extract project
+        run: |
+          unzip -q DastyarModir_GitHub_Ready-2.zip -d project
+
       - name: Build APK
         run: |
-          W=$(find . -name gradlew -type f | head -n 1)
-          if [ -z "$W" ]; then
+          GRADLEW=$(find project -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLEW" ]; then
             echo "Gradle wrapper not found"
             exit 1
           fi
-          cd "$(dirname "$W")"
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -30,4 +37,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DastyarModir-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: project/**/build/outputs/apk/debug/*.apk
